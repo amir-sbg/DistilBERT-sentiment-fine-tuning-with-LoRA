@@ -61,7 +61,10 @@ def predict(
             return_tensors="pt",
         ).to(device)
         with torch.inference_mode():
-            probabilities = torch.softmax(model(**encoded).logits, dim=-1)
+            logits = model(**encoded).logits
+            if logits.shape != (len(batch_texts), 2) or not torch.isfinite(logits).all():
+                raise ValueError("model logits must be finite with shape (batch_size, 2)")
+            probabilities = torch.softmax(logits, dim=-1)
         positive_probability = probabilities[:, 1].cpu().tolist()
         predictions = [
             1 if score >= positive_threshold else 0

@@ -76,6 +76,12 @@ class BatchAwareInferenceModel:
         )
 
 
+class BadLogitModel:
+    def __call__(self, **kwargs):
+        rows = kwargs["input_ids"].shape[0]
+        return SimpleNamespace(logits=torch.full((rows, 2), float("nan")))
+
+
 class TinyTrainer:
     def predict(self, test_dataset, metric_key_prefix):
         return SimpleNamespace(
@@ -556,6 +562,11 @@ def test_training_regularization_is_validated_and_forwarded() -> None:
         FineTuneConfig(label_smoothing_factor=1.0)
     with pytest.raises(ValueError, match="max_grad_norm"):
         FineTuneConfig(max_grad_norm=0.0)
+
+
+def test_inference_rejects_nonfinite_model_logits() -> None:
+    with pytest.raises(ValueError, match="model logits must be finite"):
+        predict(["a review"], BadLogitModel(), InferenceTokenizer(), torch.device("cpu"))
 
 
 def test_inference_rejects_empty_text() -> None:
