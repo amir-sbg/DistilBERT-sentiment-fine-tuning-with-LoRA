@@ -468,6 +468,18 @@ def test_evaluate_test_set_writes_threshold_reports(tmp_path) -> None:
     assert predictions[0]["predicted_label"] == 0
 
 
+@pytest.mark.parametrize("field,value", [
+    ("learning_rate", float("nan")),
+    ("weight_decay", float("inf")),
+    ("epochs", float("nan")),
+    ("lora_dropout", float("nan")),
+    ("false_positive_cost", float("inf")),
+])
+def test_config_rejects_nonfinite_training_and_decision_settings(field: str, value: float) -> None:
+    with pytest.raises(ValueError):
+        FineTuneConfig(**{field: value})
+
+
 def test_fine_tuning_config_rejects_invalid_values() -> None:
     with pytest.raises(ValueError, match="learning_rate"):
         FineTuneConfig(learning_rate=0)
