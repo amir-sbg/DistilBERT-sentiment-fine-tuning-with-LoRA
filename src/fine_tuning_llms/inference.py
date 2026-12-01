@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 import torch
@@ -42,11 +43,11 @@ def predict(
     texts = _clean_texts(texts)
     if max_length < 1:
         raise ValueError("max_length must be at least 1")
-    if positive_threshold <= 0 or positive_threshold >= 1:
+    if not math.isfinite(positive_threshold) or positive_threshold <= 0 or positive_threshold >= 1:
         raise ValueError("positive_threshold must be between 0 and 1")
     if batch_size < 1:
         raise ValueError("batch_size must be at least 1")
-    if abstain_below is not None and not 0.5 <= abstain_below < 1.0:
+    if abstain_below is not None and (not math.isfinite(abstain_below) or not 0.5 <= abstain_below < 1.0):
         raise ValueError("abstain_below must be in [0.5, 1)")
 
     records = []

@@ -616,6 +616,15 @@ def test_inference_rejects_invalid_abstention_threshold() -> None:
         )
 
 
+@pytest.mark.parametrize("setting", ["positive_threshold", "abstain_below"])
+def test_inference_rejects_nonfinite_decision_thresholds(setting: str) -> None:
+    with pytest.raises(ValueError, match=setting):
+        predict(
+            ["a review"], InferenceModel(), InferenceTokenizer(), torch.device("cpu"),
+            **{setting: float("nan")},
+        )
+
+
 def test_inference_rejects_invalid_positive_threshold() -> None:
     with pytest.raises(ValueError, match="positive_threshold"):
         predict(
