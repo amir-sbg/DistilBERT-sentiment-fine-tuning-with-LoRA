@@ -166,7 +166,7 @@ def threshold_metrics(
     positive_probabilities,
     threshold: float,
 ) -> dict[str, float | int]:
-    if threshold <= 0 or threshold >= 1:
+    if not np.isfinite(threshold) or threshold <= 0 or threshold >= 1:
         raise ValueError("threshold must be between 0 and 1")
     labels, probabilities = _validated_binary_arrays(labels, positive_probabilities)
 
@@ -593,7 +593,7 @@ def select_threshold_with_recall_floor(
     thresholds: tuple[float, ...],
     minimum_recall: float,
 ) -> dict[str, float | int | str]:
-    if not 0 < minimum_recall <= 1:
+    if not np.isfinite(minimum_recall) or not 0 < minimum_recall <= 1:
         raise ValueError("minimum_recall must be in (0, 1]")
     rows = threshold_sweep(labels, positive_probabilities, thresholds)
     candidates = [row for row in rows if row["recall"] >= minimum_recall]
@@ -619,7 +619,7 @@ def select_threshold_by_cost(
 ) -> dict[str, float | int | str]:
     """Choose the threshold with the lowest user-defined classification cost."""
 
-    if false_positive_cost < 0 or false_negative_cost < 0:
+    if not np.isfinite(false_positive_cost) or not np.isfinite(false_negative_cost) or false_positive_cost < 0 or false_negative_cost < 0:
         raise ValueError("classification costs must not be negative")
     if false_positive_cost == 0 and false_negative_cost == 0:
         raise ValueError("at least one classification cost must be positive")

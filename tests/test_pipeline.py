@@ -32,6 +32,7 @@ from fine_tuning_llms.evaluate import (
     select_threshold_with_recall_floor,
     threshold_sweep,
     temperature_scaling_report,
+    threshold_metrics,
     uncertainty_summary,
 )
 from fine_tuning_llms.inference import predict
@@ -230,6 +231,17 @@ def test_single_class_slice_has_no_discrimination_auc() -> None:
     metrics = classification_metrics(prediction)
     assert metrics["roc_auc"] is None
     assert metrics["average_precision"] is None
+
+
+def test_threshold_selection_rejects_nonfinite_decision_inputs() -> None:
+    labels = [0, 1]
+    probabilities = [0.2, 0.8]
+    with pytest.raises(ValueError, match="threshold"):
+        threshold_metrics(labels, probabilities, float("nan"))
+    with pytest.raises(ValueError, match="minimum_recall"):
+        select_threshold_with_recall_floor(labels, probabilities, (0.5,), float("nan"))
+    with pytest.raises(ValueError, match="cost"):
+        select_threshold_by_cost(labels, probabilities, (0.5,), false_positive_cost=float("inf"))
 
 
 def test_threshold_sweep_reports_decision_tradeoffs() -> None:
