@@ -25,6 +25,8 @@ def validate_dataset(dataset: Mapping[str, Dataset]) -> None:
             )
         if len(split) == 0:
             raise ValueError(f"{split_name} split must not be empty")
+        if any(not isinstance(text, str) or not text.strip() for text in split[TEXT_COLUMN]):
+            raise ValueError(f"{split_name} texts must be nonempty strings")
         if any(label not in (0, 1) for label in split[LABEL_COLUMN]):
             raise ValueError(f"{split_name} labels must be binary 0/1 values")
 

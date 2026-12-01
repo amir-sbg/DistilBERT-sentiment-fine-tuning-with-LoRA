@@ -123,6 +123,13 @@ def test_dataset_validation_rejects_empty_or_nonbinary_splits() -> None:
         validate_dataset(dataset)
 
 
+def test_dataset_validation_rejects_blank_reviews() -> None:
+    dataset = tiny_dataset()
+    dataset["test"] = Dataset.from_dict({"text": ["   "], "label": [1]})
+
+    with pytest.raises(ValueError, match="test texts must be nonempty"):
+        validate_dataset(dataset)
+
 def test_dataset_validation_requires_all_splits() -> None:
     with pytest.raises(ValueError, match="missing splits"):
         validate_dataset({"train": tiny_dataset()["train"]})
