@@ -111,6 +111,18 @@ def tiny_dataset() -> DatasetDict:
     return DatasetDict({"train": split, "validation": split, "test": split})
 
 
+def test_dataset_validation_rejects_empty_or_nonbinary_splits() -> None:
+    dataset = tiny_dataset()
+    dataset["validation"] = Dataset.from_dict({"text": [], "label": []})
+    with pytest.raises(ValueError, match="validation split must not be empty"):
+        validate_dataset(dataset)
+
+    dataset = tiny_dataset()
+    dataset["test"] = Dataset.from_dict({"text": ["review"], "label": [2]})
+    with pytest.raises(ValueError, match="test labels must be binary"):
+        validate_dataset(dataset)
+
+
 def test_dataset_validation_requires_all_splits() -> None:
     with pytest.raises(ValueError, match="missing splits"):
         validate_dataset({"train": tiny_dataset()["train"]})
