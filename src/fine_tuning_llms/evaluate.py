@@ -125,9 +125,12 @@ def temperature_scaling_report(
 
 
 def _validated_logit_labels(labels, logits: np.ndarray) -> np.ndarray:
-    values = np.asarray(labels, dtype=int)
+    values = np.asarray(labels)
     if values.ndim != 1 or len(values) != len(logits):
         raise ValueError("labels must be one-dimensional and match the logits")
+    if not np.issubdtype(values.dtype, np.integer):
+        raise ValueError("labels must contain integer class ids")
+    values = values.astype(int, copy=False)
     if not set(np.unique(values)).issubset({0, 1}):
         raise ValueError("labels must be binary")
     return values
@@ -138,6 +141,9 @@ def classification_metrics(prediction: EvalPrediction) -> dict[str, float | None
     labels = np.asarray(prediction.label_ids)
     if labels.ndim != 1 or labels.shape[0] != logits.shape[0]:
         raise ValueError("labels must be one-dimensional and match the logits")
+    if not np.issubdtype(labels.dtype, np.integer):
+        raise ValueError("labels must contain integer class ids")
+    labels = labels.astype(int, copy=False)
     if not set(np.unique(labels)).issubset({0, 1}):
         raise ValueError("labels must be binary")
     predicted_labels = np.argmax(logits, axis=-1)

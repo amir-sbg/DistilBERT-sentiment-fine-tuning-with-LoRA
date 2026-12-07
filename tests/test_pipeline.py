@@ -217,6 +217,16 @@ def test_classification_metrics_reject_non_binary_logits() -> None:
                 label_ids=np.array([0, 1]),
             )
         )
+
+
+def test_classification_metrics_reject_fractional_labels() -> None:
+    with pytest.raises(ValueError, match="integer"):
+        classification_metrics(
+            EvalPrediction(
+                predictions=np.array([[1.0, 0.0], [0.0, 1.0]]),
+                label_ids=np.array([0.5, 1.0]),
+            )
+        )
     with pytest.raises(ValueError, match="finite"):
         classification_metrics(
             EvalPrediction(
