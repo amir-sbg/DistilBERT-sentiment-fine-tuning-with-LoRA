@@ -227,6 +227,16 @@ def test_classification_metrics_reject_fractional_labels() -> None:
                 label_ids=np.array([0.5, 1.0]),
             )
         )
+
+
+def test_classification_metrics_reject_empty_predictions() -> None:
+    with pytest.raises(ValueError, match="non-empty"):
+        classification_metrics(
+            EvalPrediction(
+                predictions=np.empty((0, 2)),
+                label_ids=np.empty(0, dtype=int),
+            )
+        )
     with pytest.raises(ValueError, match="finite"):
         classification_metrics(
             EvalPrediction(

@@ -23,8 +23,8 @@ from transformers import EvalPrediction, Trainer
 def _logits_array(predictions) -> np.ndarray:
     logits = predictions[0] if isinstance(predictions, tuple) else predictions
     values = np.asarray(logits)
-    if values.ndim != 2 or values.shape[1] != 2:
-        raise ValueError("binary classification logits must have shape (n_examples, 2)")
+    if values.ndim != 2 or values.shape[0] == 0 or values.shape[1] != 2:
+        raise ValueError("binary classification logits must be a non-empty array with shape (n_examples, 2)")
     if not np.all(np.isfinite(values)):
         raise ValueError("classification logits must be finite")
     return values
