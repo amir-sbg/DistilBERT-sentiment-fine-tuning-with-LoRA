@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from numbers import Integral
 from pathlib import Path
 
 import torch
@@ -41,12 +42,12 @@ def predict(
     abstain_below: float | None = None,
 ) -> list[dict[str, str | float | bool]]:
     texts = _clean_texts(texts)
-    if max_length < 1:
-        raise ValueError("max_length must be at least 1")
+    if isinstance(max_length, bool) or not isinstance(max_length, Integral) or max_length < 1:
+        raise ValueError("max_length must be a positive integer")
     if not math.isfinite(positive_threshold) or positive_threshold <= 0 or positive_threshold >= 1:
         raise ValueError("positive_threshold must be between 0 and 1")
-    if batch_size < 1:
-        raise ValueError("batch_size must be at least 1")
+    if isinstance(batch_size, bool) or not isinstance(batch_size, Integral) or batch_size < 1:
+        raise ValueError("batch_size must be a positive integer")
     if abstain_below is not None and (not math.isfinite(abstain_below) or not 0.5 <= abstain_below < 1.0):
         raise ValueError("abstain_below must be in [0.5, 1)")
 

@@ -691,3 +691,12 @@ def test_inference_rejects_invalid_batch_size() -> None:
             torch.device("cpu"),
             batch_size=0,
         )
+
+    with pytest.raises(ValueError, match="positive integer"):
+        predict(
+            ["fine"],
+            InferenceModel(),
+            InferenceTokenizer(),
+            torch.device("cpu"),
+            batch_size=1.5,
+        )
