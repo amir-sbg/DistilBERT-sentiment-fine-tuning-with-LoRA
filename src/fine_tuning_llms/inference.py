@@ -11,7 +11,7 @@ from peft import AutoPeftModelForSequenceClassification
 from transformers import AutoTokenizer, PreTrainedTokenizerBase
 
 
-PredictionRecord = dict[str, str | float | bool]
+PredictionRecord = dict[str, object]
 
 
 def _auto_device() -> torch.device:

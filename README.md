@@ -64,6 +64,8 @@ python -m fine_tuning_llms.inference \
 
 `auto` selects CUDA, Apple MPS, or CPU. The decision threshold can be chosen from the saved threshold sweep, while `--abstain-below` returns `abstain` when neither sentiment prediction is sufficiently confident.
 
+Each prediction also includes the positive-class probability, decision margin, and binary entropy in bits. These fields make it possible to inspect uncertainty directly or route low-confidence reviews to a human reviewer.
+
 ## Reports
 
 ```text
