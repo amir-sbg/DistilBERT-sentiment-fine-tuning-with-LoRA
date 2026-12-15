@@ -11,6 +11,9 @@ from peft import AutoPeftModelForSequenceClassification
 from transformers import AutoTokenizer, PreTrainedTokenizerBase
 
 
+PredictionRecord = dict[str, str | float | bool]
+
+
 def _auto_device() -> torch.device:
     if torch.cuda.is_available():
         return torch.device("cuda")
@@ -40,7 +43,7 @@ def predict(
     positive_threshold: float = 0.5,
     batch_size: int = 16,
     abstain_below: float | None = None,
-) -> list[dict[str, str | float | bool]]:
+) -> list[PredictionRecord]:
     texts = _clean_texts(texts)
     if isinstance(max_length, bool) or not isinstance(max_length, Integral) or max_length < 1:
         raise ValueError("max_length must be a positive integer")
