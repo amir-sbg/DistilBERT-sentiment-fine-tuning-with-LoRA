@@ -75,11 +75,20 @@ def predict(
             score if label == 1 else 1.0 - score
             for label, score in zip(predictions, positive_probability)
         ]
-        for text, label, score, score_for_positive in zip(
+        entropy_bits = [
+            float(-sum(
+                float(probability) * math.log2(max(float(probability), 1e-12))
+                for probability in row
+                if probability > 0
+            ))
+            for row in probabilities.cpu().tolist()
+        ]
+        for text, label, score, score_for_positive, entropy in zip(
             batch_texts,
             predictions,
             confidence,
             positive_probability,
+            entropy_bits,
         ):
             abstained = abstain_below is not None and score < abstain_below
             records.append(
@@ -94,6 +103,8 @@ def predict(
                     "confidence": float(score),
                     "positive_probability": float(score_for_positive),
                     "positive_threshold": positive_threshold,
+                    "decision_margin": float(abs(score_for_positive - positive_threshold)),
+                    "entropy_bits": float(entropy),
                 }
             )
     return records
