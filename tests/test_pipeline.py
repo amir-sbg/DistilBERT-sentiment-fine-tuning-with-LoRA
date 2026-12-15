@@ -124,6 +124,20 @@ def test_dataset_validation_rejects_empty_or_nonbinary_splits() -> None:
     with pytest.raises(ValueError, match="validation split must not be empty"):
         validate_dataset(dataset)
 
+
+def test_inference_reports_margin_and_entropy() -> None:
+    records = predict(
+        ["great film", "not for me"],
+        InferenceModel(),
+        InferenceTokenizer(),
+        torch.device("cpu"),
+    )
+
+    assert records[0]["decision_margin"] == pytest.approx(0.2310586, abs=1e-6)
+    assert records[0]["entropy_bits"] > 0
+    assert records[1]["entropy_bits"] > 0
+    assert records[1]["entropy_bits"] < records[0]["entropy_bits"]
+
     dataset = tiny_dataset()
     dataset["test"] = Dataset.from_dict({"text": ["review"], "label": [2]})
     with pytest.raises(ValueError, match="test labels must be binary"):
